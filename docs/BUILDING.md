@@ -33,3 +33,10 @@ Hardware playback is not part of the build script. Optional developer diagnostic
 การทำชุด public ซ้ำให้ build จาก tag นี้ รวม `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/` และคู่มือทั้งสองภาษา แล้ว ZIP **ทั้ง** โฟลเดอร์ `publish/` ทำ SHA-256 โดยใช้ชื่อไฟล์ Release เท่านั้น และแจก corresponding-source archives คู่กับส่วน GPL/LGPL สามารถเปลี่ยนไลบรารี dynamic เป็นรุ่นที่เข้ากันได้ ไม่มี DRM หรือการบังคับลงนามขวางไว้
 
 สคริปต์ build ไม่เปิดอุปกรณ์แคปเจอร์ โค้ดมี diagnostic สำหรับ synthetic clip/inspect อุปกรณ์ แต่ข้อมูลที่ออกมาเป็นข้อมูลในเครื่อง ไม่ควรเผยแพร่ การแก้เฉพาะไอคอนและแพ็กเกจ public ตรวจโดยไม่เปิด capture ซ้ำ
+
+
+## UI language (beta.3)
+
+`src/Localization.en.json` is embedded with `WithCulture=false` so it is available in the main assembly on every Windows language. Thai source strings map to English entries; device friendly names and driver details stay unchanged. `UiText` stores weak control bindings for immediate redraw of static/formatted status text. The `UiLanguage` preference defaults to `en`; supported values are `en` and `th`. No network translation, game OCR or new runtime dependency is involved.
+
+Run `USBCaptureViewer.exe --language-test --data-dir <isolated-test-folder>` for hidden UI/default/upgrade/persistence/choice checks without opening physical devices. Existing `--self-test --test-clip <synthetic-video.mp4> --data-dir <isolated-folder>` verifies playback. Prefer a D: workspace and project-local SDK/package caches for development.

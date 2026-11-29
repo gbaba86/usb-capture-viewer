@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace SwitchCaptureViewer;
 
-internal sealed class MainForm : Form
+internal sealed partial class MainForm : Form
 {
     readonly SettingsStore store;
     readonly AppSettings settings;
@@ -14,16 +14,17 @@ internal sealed class MainForm : Form
     LibVLC? vlc;
     Task<LibVLC>? initialization;
     readonly ComboBox video = Theme.Combo(), audio = Theme.Combo();
-    readonly Button start = Theme.Button("เริ่ม", true), stop = Theme.Button("หยุด"), refresh = Theme.Button("ค้นหาอุปกรณ์ใหม่"), configure = Theme.Button("ตั้งค่าภาพ / เสียง"), full = Theme.Button("เต็มจอ  F11");
-    readonly Button menu = Theme.Button("ซ่อนเมนู  Tab");
-    readonly CheckBox mute = new() { Text = "ปิดเสียง  M", AutoSize = true, ForeColor = Theme.Text, Margin = new Padding(0, 12, 0, 4) };
+    readonly ComboBox uiLanguage = Theme.Combo();
+    readonly Button start = Theme.Button(UiText.Text("เริ่ม"), true), stop = Theme.Button(UiText.Text("หยุด")), refresh = Theme.Button(UiText.Text("ค้นหาอุปกรณ์ใหม่")), configure = Theme.Button(UiText.Text("ตั้งค่าภาพ / เสียง")), full = Theme.Button(UiText.Text("เต็มจอ  F11"));
+    readonly Button menu = Theme.Button(UiText.Text("ซ่อนเมนู  Tab"));
+    readonly CheckBox mute = new() { Text = UiText.Text("ปิดเสียง  M"), AutoSize = true, ForeColor = Theme.Text, Margin = new Padding(0, 12, 0, 4) };
     readonly TrackBar volume = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Dock = DockStyle.Top, Height = 42, SmallChange = 5, LargeChange = 10 };
-    readonly Label status = Theme.Label("พร้อม — เลือกการ์ดแล้วกดเริ่ม"), modeInfo = Theme.Label("Auto"), volumeLabel = Theme.Label("ระดับเสียง"), detail = Theme.Label("ยังไม่รับภาพ");
+    readonly Label status = Theme.Label(UiText.Text("พร้อม — เลือกการ์ดแล้วกดเริ่ม")), modeInfo = Theme.Label("Auto"), volumeLabel = Theme.Label(UiText.Text("ระดับเสียง")), detail = Theme.Label(UiText.Text("ยังไม่รับภาพ"));
     readonly Panel videoHost = new() { BackColor = Color.Black, Dock = DockStyle.Fill, TabStop = true };
     readonly Panel header = new() { Dock = DockStyle.Top, Height = 76, Padding = new Padding(24, 12, 24, 8) };
     readonly Panel sidebar = new() { Dock = DockStyle.Left, Width = 325, Padding = new Padding(22, 8, 22, 12), BackColor = Theme.Surface };
     readonly Panel footer = new() { Dock = DockStyle.Bottom, Height = 61, Padding = new Padding(20, 8, 20, 6) };
-    readonly Label placeholder = new() { Text = "กำลังรอสัญญาณจากการ์ดแคปเจอร์\n\nเครื่องเกม → HDMI IN ของการ์ด → USB ของคอม\nโปรแกรมจะเชื่อมต่อการ์ดที่จำไว้โดยอัตโนมัติ\n\nF11 เต็มจอ  •  Esc กลับหน้าต่าง  •  Tab พับเมนู", TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Fill, ForeColor = Theme.Subtle, BackColor = Color.Black, Font = new Font("Leelawadee UI", 13) };
+    readonly Label placeholder = new() { Text = UiText.Text("กำลังรอสัญญาณจากการ์ดแคปเจอร์\n\nเครื่องเกม → HDMI IN ของการ์ด → USB ของคอม\nโปรแกรมจะเชื่อมต่อการ์ดที่จำไว้โดยอัตโนมัติ\n\nF11 เต็มจอ  •  Esc กลับหน้าต่าง  •  Tab พับเมนู"), TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Fill, ForeColor = Theme.Subtle, BackColor = Color.Black, Font = new Font("Leelawadee UI", 13) };
     readonly SemaphoreSlim operation = new(1, 1);
     readonly System.Windows.Forms.Timer monitor = new() { Interval = 1000 };
     readonly System.Windows.Forms.Timer reconnect = new() { Interval = 3000 };
@@ -44,7 +45,9 @@ internal sealed class MainForm : Form
     DateTime nextDiagnosticAt;
     List<CaptureDevice> videoDevices = [], audioDevices = [];
 
-    public MainForm(SettingsStore store, string? testClip, bool selfTest)
+    protected override bool ShowWithoutActivation => selfTest || base.ShowWithoutActivation;
+
+    public MainForm(SettingsStore store, string? testClip, bool selfTest, bool uiPreview = false)
     {
         this.store = store; this.testClip = testClip; this.selfTest = selfTest; settings = store.Load();
         Text = "USB Capture Viewer"; BackColor = Theme.Background; ForeColor = Theme.Text;
@@ -53,15 +56,24 @@ internal sealed class MainForm : Form
         Font = new Font("Leelawadee UI", 10); Size = new Size(1280, 820); MinimumSize = new Size(1050, 720);
         StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.Dpi; KeyPreview = true;
         var title = Theme.Label("USB CAPTURE", 19, true); title.Location = new Point(24, 8);
-        var subtitle = Theme.Label("ดูภาพและฟังเสียงจากการ์ด USB", 10); subtitle.ForeColor = Theme.Subtle; subtitle.Location = new Point(24, 43);
+        var subtitle = Theme.Label(UiText.Text("ดูภาพและฟังเสียงจากการ์ด USB"), 10); subtitle.ForeColor = Theme.Subtle; subtitle.Location = new Point(24, 43);
         header.Controls.Add(title); header.Controls.Add(subtitle);
         menu.Size = new Size(165, 42); header.Controls.Add(menu); menu.BringToFront();
         header.Resize += (_, _) => menu.Location = new Point(header.ClientSize.Width - 24 - menu.Width, 14);
         var fields = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, AutoScroll = true, Padding = new Padding(0, 2, 0, 0) };
         fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); sidebar.Controls.Add(fields);
-        fields.Controls.Add(Theme.Label("อุปกรณ์วิดีโอ", 10, true)); fields.Controls.Add(video);
-        fields.Controls.Add(Theme.Label("อุปกรณ์เสียงเข้า", 10, true)); fields.Controls.Add(audio);
-        refresh.Text = "เชื่อมต่อใหม่"; refresh.Dock = DockStyle.Top; configure.Dock = DockStyle.Top;
+        fields.Controls.Add(Theme.Label("ภาษาเมนู",10,true)); fields.Controls.Add(uiLanguage);
+        uiLanguage.Items.AddRange(["English", "ไทย"]);
+        uiLanguage.SelectedIndex = UiText.Normalize(settings.UiLanguage)=="th" ? 1 : 0;
+        uiLanguage.AccessibleName = "UI language / ภาษาเมนู";
+        uiLanguage.SelectedIndexChanged += (_,_) =>
+        {
+            settings.UiLanguage = uiLanguage.SelectedIndex==1 ? "th" : "en";
+            ApplyUiLanguage(); SaveSettings();
+        };
+        fields.Controls.Add(Theme.Label(UiText.Text("อุปกรณ์วิดีโอ"), 10, true)); fields.Controls.Add(video);
+        fields.Controls.Add(Theme.Label(UiText.Text("อุปกรณ์เสียงเข้า"), 10, true)); fields.Controls.Add(audio);
+        UiText.Bind(refresh, () => UiText.Text("เชื่อมต่อใหม่")); refresh.Dock = DockStyle.Top; configure.Dock = DockStyle.Top;
         fields.Controls.Add(refresh); fields.Controls.Add(configure);
         modeInfo.MaximumSize = new Size(280, 0); modeInfo.ForeColor = Theme.Subtle; fields.Controls.Add(modeInfo);
         var transport = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0, 14, 0, 8) };
@@ -70,28 +82,30 @@ internal sealed class MainForm : Form
         // Start/stop remain internal lifecycle controls for tests. Normal use auto-connects.
         fields.Controls.Add(volumeLabel); fields.Controls.Add(volume); fields.Controls.Add(mute);
         full.Dock = DockStyle.Top; fields.Controls.Add(full);
-        var audioHint = Theme.Label("เสียงออกลำโพง/หูฟังเริ่มต้นของ Windows\nเลือกเสียงจากการ์ด ไม่ใช่ไมโครโฟน\n\nเปิดแอปเพื่อเชื่อมต่ออัตโนมัติ\nปิดแอปเพื่อคืนอุปกรณ์\nการ์ดอื่น: เลือกภาพ/เสียงครั้งแรกแล้วจำค่า");
+        var audioHint = Theme.Label(UiText.Text("เสียงออกลำโพง/หูฟังเริ่มต้นของ Windows\nเลือกเสียงจากการ์ด ไม่ใช่ไมโครโฟน\n\nเปิดแอปเพื่อเชื่อมต่ออัตโนมัติ\nปิดแอปเพื่อคืนอุปกรณ์\nการ์ดอื่น: เลือกภาพ/เสียงครั้งแรกแล้วจำค่า"));
         audioHint.MaximumSize = new Size(280, 0); audioHint.ForeColor = Theme.Subtle; fields.Controls.Add(audioHint);
         status.Dock = DockStyle.Top; status.AutoSize = false; status.Height = 27;
         detail.Dock = DockStyle.Bottom; detail.ForeColor = Theme.Subtle; detail.AutoSize = false; detail.Height = 21;
         footer.Controls.Add(status); footer.Controls.Add(detail);
         videoHost.Controls.Add(placeholder);
         Controls.Add(videoHost); Controls.Add(sidebar); Controls.Add(footer); Controls.Add(header);
-        video.AccessibleName = "อุปกรณ์วิดีโอ"; audio.AccessibleName = "อุปกรณ์เสียงเข้า"; volume.AccessibleName = "ระดับเสียง";
+        video.AccessibleName = UiText.Text("อุปกรณ์วิดีโอ"); audio.AccessibleName = UiText.Text("อุปกรณ์เสียงเข้า"); volume.AccessibleName = UiText.Text("ระดับเสียง");
+        UiText.Accessible(video,"อุปกรณ์วิดีโอ"); UiText.Accessible(audio,"อุปกรณ์เสียงเข้า"); UiText.Accessible(volume,"ระดับเสียง");
+        UiText.Bind(mute,mute.Text); UiText.Bind(placeholder,placeholder.Text);
         volume.Value = settings.Volume; mute.Checked = settings.Muted;
         UpdateVolumeText(); UpdateModeText();
         start.Click += async (_, _) => await StartAsync();
-        stop.Click += async (_, _) => await StopAsync("หยุดแล้ว — อุปกรณ์พร้อมให้โปรแกรมอื่นใช้งาน");
+        stop.Click += async (_, _) => await StopAsync(UiText.Text("หยุดแล้ว — อุปกรณ์พร้อมให้โปรแกรมอื่นใช้งาน"));
         refresh.Click += async (_, _) =>
         {
             configuring = true;
-            try { await StopAsync("กำลังเชื่อมต่อใหม่..."); RefreshDevices(); await StartAsync(); }
+            try { await StopAsync(UiText.Text("กำลังเชื่อมต่อใหม่...")); RefreshDevices(); await StartAsync(); }
             finally { configuring = false; UpdateControls(); }
         };
         configure.Click += async (_, _) =>
         {
             configuring = true;
-            await StopAsync("พักการรับภาพเพื่อปรับตั้งค่า...");
+            await StopAsync(UiText.Text("พักการรับภาพเพื่อปรับตั้งค่า..."));
             using var dialog = new CaptureSettingsForm(SelectedVideo, settings);
             if (dialog.ShowDialog(this) == DialogResult.OK) { settings.Mode = dialog.SelectedMode; settings.CacheMs = dialog.CacheMs; SaveSettings(); UpdateModeText(); }
             configuring = false; await StartAsync();
@@ -105,25 +119,25 @@ internal sealed class MainForm : Form
             if (populating) return;
             settings.VideoId = SelectedVideo?.Id; settings.Mode = null; retryAt = DateTime.MinValue;
             UpdateModeText(); SaveSettings(); UpdateControls();
-            if (active) await StopAsync("กำลังเปลี่ยนอุปกรณ์วิดีโอ...");
+            if (active) await StopAsync(UiText.Text("กำลังเปลี่ยนอุปกรณ์วิดีโอ..."));
             retryAt = DateTime.UtcNow.AddSeconds(3);
         };
         audio.SelectedIndexChanged += async (_, _) =>
         {
             if (populating) return;
             settings.AudioId = SelectedAudio?.Id; settings.AudioConfigured = true; SaveSettings();
-            if (active) await StopAsync("กำลังเปลี่ยนอุปกรณ์เสียง...");
+            if (active) await StopAsync(UiText.Text("กำลังเปลี่ยนอุปกรณ์เสียง..."));
             retryAt = DateTime.UtcNow.AddSeconds(3);
         };
         monitor.Tick += async (_, _) => await CheckFramesAsync();
         reconnect.Tick += async (_, _) => await AutoConnectAsync();
         FormClosing += OnClosing;
         FormClosed += (_, _) => { monitor.Dispose(); reconnect.Dispose(); vlc?.Dispose(); operation.Dispose(); Icon?.Dispose(); };
-        Shown += async (_, _) =>
+        if (!uiPreview) Shown += async (_, _) =>
         {
             RefreshDevices();
-            if (settings.MenuCollapsed) { sidebar.Visible = false; menu.Text = "แสดงเมนู  Tab"; }
-            status.Text = "กำลังเตรียมเอนจินวิดีโอครั้งแรก กรุณารอสักครู่...";
+            if (settings.MenuCollapsed) { sidebar.Visible = false; UiText.Bind(menu, () => UiText.Text("แสดงเมนู  Tab")); }
+            UiText.Bind(status, () => UiText.Text("กำลังเตรียมเอนจินวิดีโอครั้งแรก กรุณารอสักครู่..."));
             initialization = Task.Run(() =>
             {
                 Core.Initialize(Path.Combine(AppContext.BaseDirectory, "libvlc", "win-x64"));
@@ -132,26 +146,50 @@ internal sealed class MainForm : Form
                 return engine;
             });
             try { vlc = await initialization; }
-            catch (Exception e) { store.Log(e.ToString()); status.Text = "เตรียมเอนจินไม่สำเร็จ — กรุณาเก็บไฟล์ทั้งโฟลเดอร์ไว้ด้วยกัน"; return; }
+            catch (Exception e) { store.Log(e.ToString()); UiText.Bind(status, () => UiText.Text("เตรียมเอนจินไม่สำเร็จ — กรุณาเก็บไฟล์ทั้งโฟลเดอร์ไว้ด้วยกัน")); return; }
             if (closing) return;
-            status.Text = "พร้อม — กดเริ่มเพื่อรับภาพจากอุปกรณ์ที่เลือก"; UpdateControls();
+            UiText.Bind(status, () => UiText.Text("พร้อม — กดเริ่มเพื่อรับภาพจากอุปกรณ์ที่เลือก")); UpdateControls();
             if (!selfTest && settings.VideoId is null && SelectedVideo is { } initialVideo && Devices.IsRecognizedCapture(initialVideo))
             {
                 var id = SelectedVideo.Id;
-                transitioning = true; UpdateControls(); status.Text = "กำลังอ่านโหมดเริ่มต้นของ Live Gamer MINI...";
+                transitioning = true; UpdateControls(); UiText.Bind(status, () => UiText.Text("กำลังอ่านโหมดเริ่มต้นของ Live Gamer MINI..."));
                 try
                 {
                     var modes = await Devices.ReadModesAsync(id).WaitAsync(TimeSpan.FromSeconds(10));
                     settings.Mode = modes.FirstOrDefault(m => m.Width == 1920 && m.Height == 1080 && m.Fps >= 59 && m.Fps <= 60.01 && m.Chroma == "MJPG");
                     settings.VideoId = id; settings.AudioId = SelectedAudio?.Id; settings.AudioConfigured = true; SaveSettings(); UpdateModeText();
-                    status.Text = "กำลังเชื่อมต่อ Live Gamer MINI...";
+                    UiText.Bind(status, () => UiText.Text("กำลังเชื่อมต่อ Live Gamer MINI..."));
                 }
-                catch (Exception e) { store.Log("Initial mode query: " + e.Message); status.Text = "อ่านโหมดไม่ได้ — พร้อมเริ่มด้วย Auto"; }
+                catch (Exception e) { store.Log("Initial mode query: " + UiText.Text(e.Message)); UiText.Bind(status, () => UiText.Text("อ่านโหมดไม่ได้ — พร้อมเริ่มด้วย Auto")); }
                 finally { transitioning = false; UpdateControls(); }
             }
             if (selfTest) await RunSelfTestAsync();
             else { reconnect.Start(); await AutoConnectAsync(); }
         };
+        ApplyUiLanguage();
+    }
+
+    void ApplyUiLanguage()
+    {
+        UiText.SetLanguage(settings.UiLanguage);
+        if(audioWarning is not null)audioWarning=UiText.Text(audioWarning);
+        SuspendLayout();
+        try
+        {
+            UiText.Apply(this);
+            bool wasPopulating=populating; populating=true;
+            try
+            {
+                int videoIndex=video.SelectedIndex,audioIndex=audio.SelectedIndex;
+                if(video.Items.Count>0)video.Items[0]=UiText.Text("— เลือกอุปกรณ์วิดีโอ —");
+                if(audio.Items.Count>0)audio.Items[0]=UiText.Text("ไม่รับเสียง");
+                video.SelectedIndex=videoIndex;audio.SelectedIndex=audioIndex;
+            }
+            finally{populating=wasPopulating;}
+            UpdateVolumeText();UpdateModeText();
+            UiText.Bind(menu,()=>settings.MenuCollapsed?UiText.Text("แสดงเมนู  Tab"):UiText.Text("ซ่อนเมนู  Tab"));
+        }
+        finally{ResumeLayout(true);}
     }
 
     CaptureDevice? SelectedVideo => video.SelectedItem as CaptureDevice;
@@ -165,7 +203,7 @@ internal sealed class MainForm : Form
         {
             videoDevices = Devices.List(true); audioDevices = Devices.List(false);
             video.Items.Clear(); audio.Items.Clear();
-            video.Items.Add("— เลือกอุปกรณ์วิดีโอ —"); audio.Items.Add("ไม่รับเสียง");
+            video.Items.Add(UiText.Text("— เลือกอุปกรณ์วิดีโอ —")); audio.Items.Add(UiText.Text("ไม่รับเสียง"));
             video.Items.AddRange(videoDevices.Cast<object>().ToArray()); audio.Items.AddRange(audioDevices.Cast<object>().ToArray());
             var v = videoDevices.FirstOrDefault(d => d.Id == settings.VideoId);
             var a = audioDevices.FirstOrDefault(d => d.Id == settings.AudioId);
@@ -174,39 +212,39 @@ internal sealed class MainForm : Form
             if (!settings.AudioConfigured && settings.AudioId is null && v is not null && Devices.IsRecognizedCapture(v)) a = audioDevices.FirstOrDefault(d => d.Name == "Digital Audio Interface (Live Gamer MINI)");
             video.SelectedIndex = v is null ? 0 : videoDevices.IndexOf(v) + 1;
             audio.SelectedIndex = a is null ? 0 : audioDevices.IndexOf(a) + 1;
-            status.Text = v is null ? "ยังไม่พบการ์ดที่จำไว้ — เสียบ USB แล้วโปรแกรมจะเชื่อมต่อเอง" : "กำลังเชื่อมต่ออุปกรณ์ที่เลือก...";
-            if (settings.AudioId is not null && a is null) status.Text = "อุปกรณ์เสียงที่บันทึกไว้ไม่เชื่อมต่อ — เลือกเสียงใหม่ก่อนเริ่ม";
-            detail.Text = "เชื่อมต่ออัตโนมัติเฉพาะการ์ดที่จำไว้ หรือ Live Gamer MINI • F11 เต็มจอ • Tab พับเมนู";
+            UiText.Bind(status, () => v is null ? UiText.Text("ยังไม่พบการ์ดที่จำไว้ — เสียบ USB แล้วโปรแกรมจะเชื่อมต่อเอง") : UiText.Text("กำลังเชื่อมต่ออุปกรณ์ที่เลือก..."));
+            if (settings.AudioId is not null && a is null) UiText.Bind(status, () => UiText.Text("อุปกรณ์เสียงที่บันทึกไว้ไม่เชื่อมต่อ — เลือกเสียงใหม่ก่อนเริ่ม"));
+            UiText.Bind(detail, () => UiText.Text("เชื่อมต่ออัตโนมัติเฉพาะการ์ดที่จำไว้ หรือ Live Gamer MINI • F11 เต็มจอ • Tab พับเมนู"));
         }
-        catch (Exception e) { status.Text = "ค้นหาอุปกรณ์ไม่สำเร็จ: " + e.Message; store.Log(e.ToString()); }
+        catch (Exception e) { UiText.Bind(status, () => UiText.Text("ค้นหาอุปกรณ์ไม่สำเร็จ: ") + UiText.Text(e.Message)); store.Log(e.ToString()); }
         finally { populating = false; UpdateControls(); }
     }
 
     async Task StartAsync()
     {
         if (active || transitioning || closing || vlc is null) return;
-        if (testClip is null && SelectedVideo is null) { status.Text = "กรุณาเลือกอุปกรณ์วิดีโอก่อน"; return; }
-        if (testClip is null && settings.AudioId is not null && SelectedAudio is null) { status.Text = "ไม่พบเสียงที่บันทึกไว้ — เลือกอุปกรณ์เสียงหรือเลือกไม่รับเสียง"; return; }
+        if (testClip is null && SelectedVideo is null) { UiText.Bind(status, () => UiText.Text("กรุณาเลือกอุปกรณ์วิดีโอก่อน")); return; }
+        if (testClip is null && settings.AudioId is not null && SelectedAudio is null) { UiText.Bind(status, () => UiText.Text("ไม่พบเสียงที่บันทึกไว้ — เลือกอุปกรณ์เสียงหรือเลือกไม่รับเสียง")); return; }
         await operation.WaitAsync();
         try
         {
             if (active || closing) return;
             transitioning = true; UpdateControls();
-            status.Text = "กำลังเปิดอุปกรณ์...";
+            UiText.Bind(status, () => UiText.Text("กำลังเปิดอุปกรณ์..."));
             if (testClip is null)
             {
                 // Re-enumeration checks that the saved device still exists without opening unrelated devices.
-                if (!Devices.List(true).Any(d => d.Id == SelectedVideo!.Id)) throw new InvalidOperationException("อุปกรณ์วิดีโอถูกถอด — ค้นหาอุปกรณ์ใหม่");
-                if (SelectedAudio is not null && !Devices.List(false).Any(d => d.Id == SelectedAudio.Id)) throw new InvalidOperationException("อุปกรณ์เสียงถูกถอด — ค้นหาอุปกรณ์ใหม่");
+                if (!Devices.List(true).Any(d => d.Id == SelectedVideo!.Id)) throw new InvalidOperationException(UiText.Text("อุปกรณ์วิดีโอถูกถอด — ค้นหาอุปกรณ์ใหม่"));
+                if (SelectedAudio is not null && !Devices.List(false).Any(d => d.Id == SelectedAudio.Id)) throw new InvalidOperationException(UiText.Text("อุปกรณ์เสียงถูกถอด — ค้นหาอุปกรณ์ใหม่"));
                 settings.VideoId = SelectedVideo!.Id; settings.AudioId = SelectedAudio?.Id; settings.AudioConfigured = true; SaveSettings();
             }
             var next = new MediaPlayer(vlc) { Hwnd = videoHost.Handle, EnableMouseInput = false, EnableKeyInput = false };
             player = next;
             next.EncounteredError += (_, _) => OnUi(async () =>
             {
-                if (player == next && !closing) await StopAsync("เปิดรับสัญญาณไม่สำเร็จ — ตรวจสาย, โหมดภาพ และโปรแกรมที่ใช้อุปกรณ์อยู่");
+                if (player == next && !closing) await StopAsync(UiText.Text("เปิดรับสัญญาณไม่สำเร็จ — ตรวจสาย, โหมดภาพ และโปรแกรมที่ใช้อุปกรณ์อยู่"));
             });
-            next.EndReached += (_, _) => OnUi(async () => { if (player == next && !closing) await StopAsync("สัญญาณสิ้นสุด — ตรวจสายและกดเริ่มใหม่"); });
+            next.EndReached += (_, _) => OnUi(async () => { if (player == next && !closing) await StopAsync(UiText.Text("สัญญาณสิ้นสุด — ตรวจสายและกดเริ่มใหม่")); });
             media = testClip is null ? new Media(vlc, "dshow://", FromType.FromLocation) : new Media(vlc, testClip, FromType.FromPath);
             if (testClip is null)
             {
@@ -230,7 +268,7 @@ internal sealed class MainForm : Form
             ApplyVolume();
             next.Playing += (_, _) => OnUi(() => { if (player == next) ApplyVolume(); });
             bool result = await Task.Run(() => next.Play(media));
-            if (!result) throw new InvalidOperationException("ตัวเล่นไม่สามารถเริ่มรับสัญญาณได้");
+            if (!result) throw new InvalidOperationException(UiText.Text("ตัวเล่นไม่สามารถเริ่มรับสัญญาณได้"));
             audioWarning = null;
             if (testClip is null && SelectedAudio is { } source)
             {
@@ -238,20 +276,20 @@ internal sealed class MainForm : Form
                 {
                     liveAudio = new LiveAudioMonitor(source);
                     liveAudio.SetVolume(volume.Value, mute.Checked);
-                    liveAudio.Failed += message => OnUi(() => { audioWarning = "เสียงขัดข้อง: " + message; store.Log(audioWarning); });
+                    liveAudio.Failed += message => OnUi(() => { audioWarning = UiText.Text("เสียงขัดข้อง: ") + message; store.Log(audioWarning); });
                     liveAudio.Start();
                 }
-                catch (Exception e) { liveAudio?.Dispose(); liveAudio = null; audioWarning = "เปิดเสียงไม่ได้: " + e.Message; store.Log(e.ToString()); }
+                catch (Exception e) { liveAudio?.Dispose(); liveAudio = null; audioWarning = UiText.Text("เปิดเสียงไม่ได้: ") + UiText.Text(e.Message); store.Log(e.ToString()); }
             }
             active = true; decoded = false; lastDecoded = 0; stalledSeconds = 0; statsLogged = false; startedAt = DateTime.UtcNow;
             placeholder.Visible = false; monitor.Start();
-            status.Text = "กำลังรอภาพจากอุปกรณ์...";
-            detail.Text = "F11 เต็มจอ • Esc กลับหน้าต่าง • Tab พับเมนู • M ปิดเสียง • ปิดแอปเพื่อคืนอุปกรณ์";
+            UiText.Bind(status, () => UiText.Text("กำลังรอภาพจากอุปกรณ์..."));
+            UiText.Bind(detail, () => UiText.Text("F11 เต็มจอ • Esc กลับหน้าต่าง • Tab พับเมนู • M ปิดเสียง • ปิดแอปเพื่อคืนอุปกรณ์"));
         }
         catch (Exception e)
         {
             store.Log(e.ToString()); await ReleasePlayerAsync();
-            active = false; placeholder.Visible = true; status.Text = "เชื่อมต่อไม่สำเร็จ: " + e.Message; ScheduleRetry();
+            active = false; placeholder.Visible = true; UiText.Bind(status, () => UiText.Text("เชื่อมต่อไม่สำเร็จ: ") + UiText.Text(e.Message)); ScheduleRetry();
         }
         finally { transitioning = false; operation.Release(); UpdateControls(); }
     }
@@ -262,9 +300,9 @@ internal sealed class MainForm : Form
         try
         {
             transitioning = true; active = false; monitor.Stop(); UpdateControls();
-            status.Text = "กำลังหยุดและคืนอุปกรณ์...";
+            UiText.Bind(status, () => UiText.Text("กำลังหยุดและคืนอุปกรณ์..."));
             await ReleasePlayerAsync();
-            placeholder.Visible = true; status.Text = message; detail.Text = "ไม่ได้เปิดรับภาพหรือเสียง";
+            placeholder.Visible = true; UiText.Bind(status, () => UiText.Text(message)); UiText.Bind(detail, () => UiText.Text("ไม่ได้เปิดรับภาพหรือเสียง"));
             if (!closing && !configuring && !selfTest) ScheduleRetry();
         }
         finally { transitioning = false; operation.Release(); UpdateControls(); }
@@ -294,8 +332,8 @@ internal sealed class MainForm : Form
             lastDecoded = stats.DecodedVideo;
             uint width = 0, height = 0;
             player.Size(0, ref width, ref height);
-            status.Text = $"กำลังรับภาพ {width} × {height}" + (mute.Checked ? " • ปิดเสียง" : "");
-            if (audioWarning is not null) status.Text += " • " + audioWarning;
+            UiText.Bind(status, () => UiText.Format("กำลังรับภาพ {0} × {1}", width, height) + (mute.Checked ? UiText.Text(" • ปิดเสียง") : ""));
+            if (audioWarning is not null) UiText.Bind(status, () => UiText.Format("กำลังรับภาพ {0} × {1}", width, height) + (mute.Checked ? UiText.Text(" • ปิดเสียง") : "") + " • " + audioWarning);
             if ((!statsLogged || DateTime.UtcNow >= nextDiagnosticAt) && (DateTime.UtcNow - startedAt).TotalSeconds >= 5)
             {
                 statsLogged = true; failures = 0; nextDiagnosticAt = DateTime.UtcNow.AddSeconds(10);
@@ -312,18 +350,18 @@ internal sealed class MainForm : Form
                         AudioPeak = liveAudio?.Peak, AudioWarning = audioWarning
                     }, new JsonSerializerOptions { WriteIndented = true }));
                 }
-                catch (Exception e) { store.Log("Capture status: " + e.Message); }
+                catch (Exception e) { store.Log("Capture status: " + UiText.Text(e.Message)); }
             }
-            if (stalledSeconds >= 3) await StopAsync("ภาพหยุดส่ง — กำลังรอ HDMI และจะเชื่อมต่อใหม่อัตโนมัติ...");
+            if (stalledSeconds >= 3) await StopAsync(UiText.Text("ภาพหยุดส่ง — กำลังรอ HDMI และจะเชื่อมต่อใหม่อัตโนมัติ..."));
         }
         else if ((DateTime.UtcNow - startedAt).TotalSeconds >= 12)
-            await StopAsync("ยังไม่ได้รับเฟรมภาพ — ตรวจสาย HDMI หรือโปรแกรมที่ใช้อุปกรณ์อยู่ จะลองเชื่อมต่อใหม่...");
+            await StopAsync(UiText.Text("ยังไม่ได้รับเฟรมภาพ — ตรวจสาย HDMI หรือโปรแกรมที่ใช้อุปกรณ์อยู่ จะลองเชื่อมต่อใหม่..."));
     }
 
     void ApplyVolume() { if (player is { } p) { p.Volume = volume.Value; p.Mute = mute.Checked; } liveAudio?.SetVolume(volume.Value, mute.Checked); }
-    void UpdateVolumeText() => volumeLabel.Text = $"ระดับเสียง  {volume.Value}%";
-    void UpdateModeText() => modeInfo.Text = (settings.Mode?.ToString() ?? "Auto — ให้ไดรเวอร์เลือกโหมด") + $"\nบัฟเฟอร์รับสัญญาณ {settings.CacheMs} ms";
-    void SaveSettings() { if (!store.Save(settings)) status.Text = "บันทึกค่าไม่สำเร็จ — ตรวจสิทธิ์โฟลเดอร์ข้อมูลแอป"; }
+    void UpdateVolumeText() => UiText.Bind(volumeLabel, () => UiText.Format("ระดับเสียง  {0}%", volume.Value));
+    void UpdateModeText() => UiText.Bind(modeInfo, () => (settings.Mode?.ToString() ?? UiText.Text("Auto — ให้ไดรเวอร์เลือกโหมด")) + UiText.Format("\nบัฟเฟอร์รับสัญญาณ {0} ms", settings.CacheMs));
+    void SaveSettings() { if (!store.Save(settings)) UiText.Bind(status, () => UiText.Text("บันทึกค่าไม่สำเร็จ — ตรวจสิทธิ์โฟลเดอร์ข้อมูลแอป")); }
     void UpdateControls()
     {
         bool idle = !active && !transitioning && !closing;
@@ -358,8 +396,8 @@ internal sealed class MainForm : Form
     {
         if (keyData == Keys.F11) { ToggleFullscreen(); return true; }
         if (keyData == Keys.Escape && fullscreen) { ToggleFullscreen(); return true; }
-        if (keyData == Keys.Tab && !video.Focused && !audio.Focused) { ToggleMenu(); return true; }
-        if (keyData == Keys.M && !video.Focused && !audio.Focused) { mute.Checked = !mute.Checked; return true; }
+        if (keyData == Keys.Tab && !video.Focused && !audio.Focused && !uiLanguage.Focused) { ToggleMenu(); return true; }
+        if (keyData == Keys.M && !video.Focused && !audio.Focused && !uiLanguage.Focused) { mute.Checked = !mute.Checked; return true; }
         return base.ProcessCmdKey(ref msg, keyData);
     }
     async void OnClosing(object? sender, FormClosingEventArgs e)
@@ -369,7 +407,7 @@ internal sealed class MainForm : Form
         if (closing) return;
         closing = true; reconnect.Stop(); SaveSettings(); UpdateControls();
         if (initialization is not null) { try { await initialization; } catch { } }
-        await StopAsync("หยุดแล้ว"); closeReady = true; Close();
+        await StopAsync(UiText.Text("หยุดแล้ว")); closeReady = true; Close();
     }
 
     void ToggleMenu()
@@ -377,7 +415,7 @@ internal sealed class MainForm : Form
         if (fullscreen) return;
         settings.MenuCollapsed = !settings.MenuCollapsed;
         sidebar.Visible = !settings.MenuCollapsed;
-        menu.Text = settings.MenuCollapsed ? "แสดงเมนู  Tab" : "ซ่อนเมนู  Tab";
+        UiText.Bind(menu, () => settings.MenuCollapsed ? UiText.Text("แสดงเมนู  Tab") : UiText.Text("ซ่อนเมนู  Tab"));
         SaveSettings(); ActiveControl = null; Focus();
     }
     void ScheduleRetry()
@@ -432,7 +470,7 @@ internal sealed class MainForm : Form
                     mute.Checked = false; Check(!player.Mute, "Unmute reaches audio engine");
                     mute.Checked = true;
                 }
-                await StopAsync("ทดสอบหยุดแล้ว");
+                await StopAsync(UiText.Text("ทดสอบหยุดแล้ว"));
                 Check(!active && player is null && media is null && start.Enabled, $"Playback round {round + 1} releases player and enables restart");
             }
             report = new { Passed = true, Checks = checks };

@@ -31,7 +31,7 @@ internal static class Devices
         IntPtr caps = IntPtr.Zero;
         try
         {
-            var device = devices.FirstOrDefault(d => d.DevicePath == id) ?? throw new InvalidOperationException("ไม่พบอุปกรณ์วิดีโอที่เลือก");
+            var device = devices.FirstOrDefault(d => d.DevicePath == id) ?? throw new InvalidOperationException(UiText.Text("ไม่พบอุปกรณ์วิดีโอที่เลือก"));
             var filterId = typeof(IBaseFilter).GUID;
             device.Mon.BindToObject(null!, null, ref filterId, out source);
             var filter = (IBaseFilter)source;
@@ -44,7 +44,7 @@ internal static class Devices
             DsError.ThrowExceptionForHR(hr);
             var config = (IAMStreamConfig)configObject;
             DsError.ThrowExceptionForHR(config.GetNumberOfCapabilities(out int count, out int size));
-            if (size <= 0 || size > 1024 * 1024 || count < 0 || count > 10000) throw new InvalidOperationException("ข้อมูลโหมดจากไดรเวอร์ไม่ถูกต้อง");
+            if (size <= 0 || size > 1024 * 1024 || count < 0 || count > 10000) throw new InvalidOperationException(UiText.Text("ข้อมูลโหมดจากไดรเวอร์ไม่ถูกต้อง"));
             caps = Marshal.AllocCoTaskMem(size);
             var modes = new List<CaptureMode>();
             for (int i = 0; i < count; i++)

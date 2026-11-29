@@ -1,19 +1,19 @@
 # User guide — English
 
-[ภาษาไทย](USER_GUIDE.th.md) · [Home](../README.md) · [Downloads](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.2)
+[ภาษาไทย](USER_GUIDE.th.md) · [Home](../README.md) · [Downloads](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.3)
 
 ## 1. Requirements and download
 
 - A Windows x64 PC, a compatible USB HDMI capture card, the console/dock and its power supply, HDMI cable and USB cable.
 - Tested combination: Nintendo Switch 2 with AVerMedia Live Gamer MINI GC311. Other combinations are not certified. This app displays common SDR capture formats up to 1080p60 in a 16:9 preview.
 - The portable build contains .NET 10 and the native media libraries. You do not need Python, a separate .NET runtime, VLC or OBS.
-- Download `USB-Capture-Viewer-v1.0.0-beta.2-win-x64.zip` from Releases. Extract **all** files before opening `USBCaptureViewer.exe`. Do not move just the EXE away from the DLLs and subfolders.
+- Download `USB-Capture-Viewer-v1.0.0-beta.3-win-x64.zip` from Releases. Extract **all** files before opening `USBCaptureViewer.exe`. Do not move just the EXE away from the DLLs and subfolders.
 - The preview build is unsigned. Verify `SHA256SUMS.txt`; do not disable Windows security settings. If security software blocks it, do not bypass that protection unless you independently trust the file.
 
 To check the download in PowerShell:
 
 ```powershell
-Get-FileHash .\USB-Capture-Viewer-v1.0.0-beta.2-win-x64.zip -Algorithm SHA256
+Get-FileHash .\USB-Capture-Viewer-v1.0.0-beta.3-win-x64.zip -Algorithm SHA256
 ```
 
 Compare the result with the filename's entry in `SHA256SUMS.txt` from the same Release. A matching checksum checks download integrity; it does not establish that software is safe.
@@ -31,26 +31,29 @@ Compare the result with the filename's entry in `SHA256SUMS.txt` from the same R
 
 Open `USBCaptureViewer.exe`. It connects to saved inputs automatically. On first use, a detected **Live Gamer MINI** and its matching **Digital Audio Interface (Live Gamer MINI)** are suggested and connected automatically.
 
-For another capture card, use **อุปกรณ์วิดีโอ** (video input) and **อุปกรณ์เสียงเข้า** (audio input) once. Choose the card's HDMI audio, which may have a different name from its video. Choose **ไม่รับเสียง** for video only. The app remembers the selection. Changing an input reconnects the preview.
+For another capture card, use **Video device** (video input) and **Audio input** (audio input) once. Choose the card's HDMI audio, which may have a different name from its video. Choose **No audio** for video only. The app remembers the selection. Changing an input reconnects the preview.
 
 If it cannot identify a capture device confidently, it waits for a selection. It does not substitute a personal webcam/microphone when the saved card disappears. Devices with identical friendly names remain a limitation; avoid attaching duplicate-named devices.
 
 ## 4. Play and control the window
 
-- **F11** or **เต็มจอ**: toggle fullscreen, hiding the menu, header and status bar.
+The default UI language is **English**, including when upgrading settings without a language preference. Use **UI language** at the top of the side menu to choose **English** or **ไทย**. The selection applies immediately and survives restarting the app, without changing capture/audio devices, mode, cache or volume. Show the menu with Tab first if collapsed; Esc leaves fullscreen. This is app UI localization, not game text translation.
+
+
+- **F11** or **Fullscreen**: toggle fullscreen, hiding the menu, header and status bar.
 - **Esc**: leave fullscreen. The aspect is 16:9 with letterboxing; it is not stretched to the window shape.
-- **ซ่อนเมนู / แสดงเมนู** at the top right: hide/show the side controls. **Tab** does this when focus is outside device lists.
-- Volume slider: adjust this app's output. **ปิดเสียง** or **M** mutes/unmutes when focus is outside device lists.
-- Audio plays to the Windows default output selected when the audio stream opens. If that output changes, use **เชื่อมต่อใหม่** (Reconnect).
+- **Hide menu / Show menu** at the top right: hide/show the side controls. **Tab** does this when focus is outside device lists.
+- Volume slider: adjust this app's output. **Mute** or **M** mutes/unmutes when focus is outside device lists.
+- Audio plays to the Windows default output selected when the audio stream opens. If that output changes, use **Reconnect** (Reconnect).
 - Closing the app releases both inputs. To update the portable folder, close that copy of the app first.
 
 ## 5. Advanced capture settings
 
-Open **ตั้งค่าภาพ / เสียง** (Capture settings). The app temporarily stops capture while the dialog is open and reconnects when it closes. Use **อ่านโหมดจากอุปกรณ์** (Read device modes) to inspect the selected driver's advertised types without running a capture graph for that inspection.
+Open **Video / audio settings** (Capture settings). The app temporarily stops capture while the dialog is open and reconnects when it closes. Use **Read device modes** (Read device modes) to inspect the selected driver's advertised types without running a capture graph for that inspection.
 
 Choose resolution, FPS and pixel format from compatible combinations. The list contains common SDR formats up to 1920×1080 at 60 FPS. It includes advertised default rates and range endpoints, not every possible intermediate rate. A driver reporting a mode does not prove the attached HDMI source supports it.
 
-**กลับไปใช้ Auto** lets the driver negotiate a mode. Auto does not promise 1080p60. **บันทึก** saves; **ยกเลิก** cancels changes. **เลือก 1080p/60 ถ้ามี** selects a reported 1080p60 option if available.
+**Reset to Auto** lets the driver negotiate a mode. Auto does not promise 1080p60. **Save** saves; **Cancel** cancels changes. **Use 1080p/60 if available** selects a reported 1080p60 option if available.
 
 The tested GC311 mode is **1920×1080 / 60 / MJPG**, using **50 ms video cache**. Higher 100/200 ms video-cache choices may help video stability but add video delay. Audio is separate WASAPI shared-mode capture/output with bounded queues. No extra audio delay is added to follow video.
 
@@ -72,7 +75,7 @@ These are starting settings for this tested combination. The GC311's specified m
 
 ## 7. Troubleshooting
 
-**No device:** check USB/power and choose the correct inputs. The app waits for its saved device; **เชื่อมต่อใหม่** retries. It does not install drivers or change Windows privacy settings.
+**No device:** check USB/power and choose the correct inputs. The app waits for its saved device; **Reconnect** retries. It does not install drivers or change Windows privacy settings.
 
 **Black/No Signal:** check HDMI IN versus OUT, dock power, console sleep and compatible SDR output. Stop competing capture software. Try Auto, then a lower reported mode such as 720p60 MJPG. A black game scene is not proof of HDMI loss.
 

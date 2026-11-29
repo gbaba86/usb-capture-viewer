@@ -35,7 +35,7 @@ internal sealed class LiveAudioMonitor : IDisposable
         if (matches.Count != 1)
         {
             foreach (var item in devices) item.Dispose();
-            throw new InvalidOperationException("ระบุอุปกรณ์เสียง WASAPI ไม่ได้แน่ชัด — เลือกอุปกรณ์เสียงใหม่");
+            throw new InvalidOperationException(UiText.Text("ระบุอุปกรณ์เสียง WASAPI ไม่ได้แน่ชัด — เลือกอุปกรณ์เสียงใหม่"));
         }
         device = matches[0];
         foreach (var item in devices) if (item != device) item.Dispose();
@@ -74,7 +74,7 @@ internal sealed class LiveAudioMonitor : IDisposable
     public void Start()
     {
         capture.StartRecording();
-        if (!firstData.Wait(TimeSpan.FromSeconds(1))) throw new InvalidOperationException("อุปกรณ์เสียงยังไม่ส่งข้อมูล");
+        if (!firstData.Wait(TimeSpan.FromSeconds(1))) throw new InvalidOperationException(UiText.Text("อุปกรณ์เสียงยังไม่ส่งข้อมูล"));
         output.Play();
     }
     public void Dispose()

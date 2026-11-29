@@ -1,6 +1,6 @@
 # USB Capture Viewer
 
-## [Download Windows app — ready-to-run ZIP](https://github.com/gbaba86/usb-capture-viewer/releases/download/v1.0.0-beta.2/USB-Capture-Viewer-v1.0.0-beta.2-win-x64.zip)
+## [Download Windows app — ready-to-run ZIP](https://github.com/gbaba86/usb-capture-viewer/releases/download/v1.0.0-beta.3/USB-Capture-Viewer-v1.0.0-beta.3-win-x64.zip)
 
 1. Download the **Windows ZIP** using the link above.
 2. Extract **all** files, then open the `USB-Capture-Viewer` folder.
@@ -14,31 +14,32 @@ A small Windows app for playing a console through a USB HDMI capture card, with 
 
 **Experimental preview.** Physically tested with **Nintendo Switch 2 + AVerMedia Live Gamer MINI (GC311)**. The tester found the improved video/audio playable but could still feel some delay. Other capture cards and consoles are not certified. This is an independent project, not an official Nintendo, AVerMedia, Microsoft, or VideoLAN product.
 
-[ภาษาไทย](README.th.md) · [English user guide](docs/USER_GUIDE.en.md) · [คู่มือภาษาไทย](docs/USER_GUIDE.th.md) · [Downloads](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.2)
+[ภาษาไทย](README.th.md) · [English user guide](docs/USER_GUIDE.en.md) · [คู่มือภาษาไทย](docs/USER_GUIDE.th.md) · [Downloads](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.3)
 
 ## Download and run
 
-1. Download **USB-Capture-Viewer-v1.0.0-beta.2-win-x64.zip** from [Releases](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.2).
+1. Download **USB-Capture-Viewer-v1.0.0-beta.3-win-x64.zip** from [Releases](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.3).
 2. Extract **the entire ZIP** to a folder. Keep all its files together.
 3. Connect console/dock **HDMI → capture card HDMI IN**, then capture card **USB → PC**. HDMI OUT is optional, depending on the card.
 4. Open **USBCaptureViewer.exe**. The saved device, or a detected Live Gamer MINI on first use, connects automatically.
 5. For another card, choose its video and audio inputs once. They can be separate devices. The app remembers them; it does not guess a personal webcam or microphone as a replacement.
 
-Windows x64 is required. The release is self-contained with .NET 10 and the native media libraries; no separate .NET, Python, VLC, or OBS installation is needed. The local test machine ran Windows 10 Pro 22H2; this does not certify operating-system security support. Use a currently supported Windows x64 release (Windows 11 recommended); Windows 10 support depends on the applicable Microsoft servicing/ESU arrangements. The executable is **not Authenticode signed**. Do not disable Windows security to run it. Verify the [SHA-256 checksums](https://github.com/gbaba86/usb-capture-viewer/releases/download/v1.0.0-beta.2/SHA256SUMS.txt) and decide whether you trust this experimental build.
+Windows x64 is required. The release is self-contained with .NET 10 and the native media libraries; no separate .NET, Python, VLC, or OBS installation is needed. The local test machine ran Windows 10 Pro 22H2; this does not certify operating-system security support. Use a currently supported Windows x64 release (Windows 11 recommended); Windows 10 support depends on the applicable Microsoft servicing/ESU arrangements. The executable is **not Authenticode signed**. Do not disable Windows security to run it. Verify the [SHA-256 checksums](https://github.com/gbaba86/usb-capture-viewer/releases/download/v1.0.0-beta.3/SHA256SUMS.txt) and decide whether you trust this experimental build.
 
 ## Controls
 
-The current app labels are Thai; both guides include the corresponding English meanings.
+The UI defaults to **English**. Choose **UI language → ไทย** or **English** in the side menu; the choice is saved and applies immediately without reconnecting capture. This changes app menus/status only; it does not translate game text.
 
 | Control | Action |
 | --- | --- |
-| **F11** / เต็มจอ | Toggle fullscreen; hide all app controls |
+| **F11** / Fullscreen | Toggle fullscreen; hide all app controls |
 | **Esc** | Leave fullscreen |
-| **Tab** / ซ่อนเมนู / แสดงเมนู | Collapse/show the side menu when focus is outside device lists |
-| **M** / ปิดเสียง | Mute/unmute when focus is outside device lists |
+| **Tab** / Hide menu / Show menu | Collapse/show the side menu when focus is outside device lists |
+| **M** / Mute | Mute/unmute when focus is outside device lists |
+| UI language | Switch English / Thai; remember the choice |
 | Volume slider | Set this app's audio level |
-| ตั้งค่าภาพ / เสียง | Advanced capture settings; preview pauses, then reconnects |
-| เชื่อมต่อใหม่ | Retry connection |
+| Video / audio settings | Advanced capture settings; preview pauses, then reconnects |
+| Reconnect | Retry connection |
 | Close window | Release video and audio devices |
 
 ## What is included

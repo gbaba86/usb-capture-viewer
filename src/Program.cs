@@ -12,10 +12,13 @@ internal static class Program
         string? clip = Value(args, "--test-clip");
         var root = Value(args, "--data-dir") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SwitchCaptureViewer");
         var store = new SettingsStore(root);
+        UiText.SetLanguage(store.Load().UiLanguage);
         Application.ThreadException += (_, e) => ShowError(store, e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => store.Log(e.ExceptionObject.ToString() ?? "Unhandled error");
         try
         {
+            if (args.Contains("--language-test")) { LanguageChecks.Run(store); return; }
+            if (args.Contains("--language-playback-test")) { LanguagePlaybackChecks.Run(store,clip); return; }
             string? inspect = Value(args, "--inspect-device");
             if (inspect is not null)
             {
@@ -40,8 +43,8 @@ internal static class Program
     static void ShowError(SettingsStore store, Exception e)
     {
         store.Log(e.ToString());
-        MessageBox.Show("เปิดโปรแกรมไม่สำเร็จ\nกรุณาเก็บไฟล์ทั้งโฟลเดอร์ไว้ด้วยกัน แล้วลองเปิดใหม่\n\n" + e.Message + "\n\nบันทึกข้อผิดพลาด: " + store.LogPath,
-            "Switch Capture Viewer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        MessageBox.Show(UiText.Text("เปิดโปรแกรมไม่สำเร็จ\nกรุณาเก็บไฟล์ทั้งโฟลเดอร์ไว้ด้วยกัน แล้วลองเปิดใหม่\n\n") + UiText.Text(e.Message) + UiText.Text("\n\nบันทึกข้อผิดพลาด: ") + store.LogPath,
+            "USB Capture Viewer", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 }
 
@@ -54,6 +57,7 @@ internal sealed record CaptureMode(int Width, int Height, double Fps, string Chr
 
 internal sealed class AppSettings
 {
+    public string UiLanguage { get; set; } = "en";
     public string? VideoId { get; set; }
     public string? AudioId { get; set; }
     public CaptureMode? Mode { get; set; }
@@ -75,10 +79,11 @@ internal sealed class SettingsStore(string root)
         {
             var result = File.Exists(SettingsPath) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath)) ?? new() : new();
             result.Volume = Math.Clamp(result.Volume, 0, 100);
+            result.UiLanguage = UiText.Normalize(result.UiLanguage);
             if (result.CacheMs is not (50 or 100 or 200)) result.CacheMs = 50;
             return result;
         }
-        catch (Exception e) { Log("Settings reset: " + e.Message); return new(); }
+        catch (Exception e) { Log("Settings reset: " + UiText.Text(e.Message)); return new(); }
     }
     public bool Save(AppSettings settings)
     {
@@ -90,7 +95,7 @@ internal sealed class SettingsStore(string root)
             File.Move(temp, SettingsPath, true);
             return true;
         }
-        catch (Exception e) { Log("Save settings: " + e.Message); return false; }
+        catch (Exception e) { Log("Save settings: " + UiText.Text(e.Message)); return false; }
     }
     public void Log(string message)
     {

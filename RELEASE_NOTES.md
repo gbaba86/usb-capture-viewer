@@ -1,13 +1,11 @@
-# v1.0.0-beta.2 — download and executable naming fix
+# v1.0.0-beta.3 — English default and UI language selection
 
-The ready-to-run Windows ZIP now contains **USB-Capture-Viewer/USBCaptureViewer.exe** and matching apphost/DLL/deps/runtimeconfig files. Download links and both language guides identify the Windows binary explicitly. Source archives remain developer downloads. Video/audio logic, device selection, cache defaults and native dependencies are unchanged.
+The app now opens in English by default. Choose **UI language → English / ไทย** in the side menu; labels, settings and status messages switch immediately, and the selection is remembered. Existing settings without a language field default to English while retaining capture/audio devices, mode, cache, volume and mute. Language changes do not stop or reconnect capture. This release localizes app UI only, not game text.
 
-แก้ชื่อไฟล์พร้อมใช้เป็น **USBCaptureViewer.exe** พร้อมไฟล์ runtime ที่ตรงกัน เพิ่มลิงก์ Windows ZIP ชัดเจนและปรับคู่มือไทย/อังกฤษ ไม่เปลี่ยนการรับภาพ/เสียงหรือค่าเริ่มต้น และไม่เกี่ยวกับแอปรุ่นแปลภาษา
+เพิ่มภาษาอังกฤษเป็นค่าเริ่มต้น พร้อมตัวเลือก **UI language → English / ไทย** ในเมนูด้านข้าง เปลี่ยนเมนู หน้าตั้งค่า และสถานะได้ทันทีพร้อมจำค่า ไม่ตัดภาพ/เสียงเมื่อเปลี่ยนภาษา ค่าอุปกรณ์ โหมด cache และเสียงเดิมยังอยู่ครบ เป็นภาษา UI ของแอป ไม่ใช่รุ่น Translate สำหรับแปลเกม
 
-Requires Windows x64. Includes self-contained .NET 10.0.15. Experimental, unsigned; some capture latency remains. Synthetic playback/startup checks cover the renamed app; no new hardware session was opened for this naming change.
+Windows x64 portable, .NET 10.0.15 self-contained. No separate .NET, Python, VLC or OBS installation. Unsigned experimental build; hardware compatibility and existing capture latency limitations still apply. Tested with isolated UI language/persistence/selection checks and a synthetic video/audio clip; no user's capture card, webcam or microphone is opened for this update. Source and SHA256 checksums accompany the portable ZIP.
 
-Upstream binaries are identical to beta.1. Their verified corresponding-source bundle remains available here:
+Native/managed third-party dependencies are unchanged from beta.2/beta.1. Keep the original notices and the unchanged dependency corresponding-source bundle:
 https://github.com/gbaba86/usb-capture-viewer/releases/download/v1.0.0-beta.1/USB-Capture-Viewer-v1.0.0-beta.1-corresponding-sources.zip
-
 SHA256: a101d6e6bd33b36a0700481bffad7e00e9194ec52be832faa0a375aee4668de7
-Retain that bundle and the source ZIP/notices when redistributing as required by the bundled libraries' licenses.
