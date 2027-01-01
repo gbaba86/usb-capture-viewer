@@ -20,6 +20,31 @@ internal sealed partial class MainForm : Form
     readonly CheckBox mute = new() { Text = UiText.Text("ปิดเสียง  M"), AutoSize = true, ForeColor = Theme.Text, Margin = new Padding(0, 12, 0, 4) };
     readonly TrackBar volume = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Dock = DockStyle.Top, Height = 42, SmallChange = 5, LargeChange = 10 };
     readonly Label status = Theme.Label(UiText.Text("พร้อม — เลือกการ์ดแล้วกดเริ่ม")), modeInfo = Theme.Label("Auto"), volumeLabel = Theme.Label(UiText.Text("ระดับเสียง")), detail = Theme.Label(UiText.Text("ยังไม่รับภาพ"));
+    // VLC renders into native child windows. Keep mouse input in a sibling
+    // above the video, with the same Fill layout and no painting over frames.
+    sealed class VideoInput : Control
+    {
+        public VideoInput()
+        {
+            Dock = DockStyle.Fill;
+            TabStop = false;
+            SetStyle(ControlStyles.Opaque | ControlStyles.StandardDoubleClick, true);
+            SetStyle(ControlStyles.Selectable, false);
+        }
+        internal void SimulateDoubleClick(MouseButtons button) =>
+            OnMouseDoubleClick(new MouseEventArgs(button, 2, Width / 2, Height / 2, 0));
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
+                cp.ExStyle |= 0x20; // WS_EX_TRANSPARENT
+                return cp;
+            }
+        }
+    }
+    readonly VideoInput videoInput = new();
     readonly Panel videoHost = new() { BackColor = Color.Black, Dock = DockStyle.Fill, TabStop = true };
     readonly Panel header = new() { Dock = DockStyle.Top, Height = 76, Padding = new Padding(24, 12, 24, 8) };
     readonly Panel sidebar = new() { Dock = DockStyle.Left, Width = 325, Padding = new Padding(22, 8, 22, 12), BackColor = Theme.Surface };
@@ -88,6 +113,11 @@ internal sealed partial class MainForm : Form
         detail.Dock = DockStyle.Bottom; detail.ForeColor = Theme.Subtle; detail.AutoSize = false; detail.Height = 21;
         footer.Controls.Add(status); footer.Controls.Add(detail);
         videoHost.Controls.Add(placeholder);
+        videoInput.MouseDoubleClick += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left) ToggleFullscreen();
+        };
+        Controls.Add(videoInput);
         Controls.Add(videoHost); Controls.Add(sidebar); Controls.Add(footer); Controls.Add(header);
         video.AccessibleName = UiText.Text("อุปกรณ์วิดีโอ"); audio.AccessibleName = UiText.Text("อุปกรณ์เสียงเข้า"); volume.AccessibleName = UiText.Text("ระดับเสียง");
         UiText.Accessible(video,"อุปกรณ์วิดีโอ"); UiText.Accessible(audio,"อุปกรณ์เสียงเข้า"); UiText.Accessible(volume,"ระดับเสียง");
@@ -465,7 +495,14 @@ internal sealed partial class MainForm : Form
                 if (round == 0)
                 {
                     Check(player.TakeSnapshot(0, Path.Combine(store.Root, "synthetic-preview.png"), 640, 360), "Rendered frame can be snapshotted");
-                    ToggleFullscreen(); await Task.Delay(300); ToggleFullscreen();
+                    var initialBounds = Bounds;
+                    videoInput.SimulateDoubleClick(MouseButtons.Right);
+                    Check(!fullscreen && videoInput.Bounds == videoHost.Bounds, "Only left double-click toggles the video area");
+                    videoInput.SimulateDoubleClick(MouseButtons.Left);
+                    await Task.Delay(300);
+                    Check(fullscreen && !sidebar.Visible && videoInput.Bounds == ClientRectangle, "Double-click enters fullscreen during playback");
+                    videoInput.SimulateDoubleClick(MouseButtons.Left);
+                    Check(!fullscreen && Bounds == initialBounds && sidebar.Visible, "Double-click restores the window");
                     Check(player.IsPlaying, "Video continues across fullscreen changes");
                     mute.Checked = false; Check(!player.Mute, "Unmute reaches audio engine");
                     mute.Checked = true;

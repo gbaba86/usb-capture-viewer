@@ -1,6 +1,6 @@
 # USB Capture Viewer
 
-## [ดาวน์โหลดแอป Windows — ZIP พร้อมใช้](https://github.com/gbaba86/usb-capture-viewer/releases/download/v1.0.0-beta.3/USB-Capture-Viewer-v1.0.0-beta.3-win-x64.zip)
+## [ดาวน์โหลดแอป Windows — ZIP พร้อมใช้](https://github.com/gbaba86/usb-capture-viewer/releases/download/v1.0.0-beta.4/USB-Capture-Viewer-v1.0.0-beta.4-win-x64.zip)
 
 1. ดาวน์โหลด **Windows ZIP** จากลิงก์ด้านบน
 2. แตก ZIP **ทั้งหมด** แล้วเปิดโฟลเดอร์ `USB-Capture-Viewer`
@@ -14,17 +14,17 @@
 
 **รุ่นทดลอง** ทดสอบกับ **Nintendo Switch 2 + AVerMedia Live Gamer MINI (GC311)** จริง ผู้ทดสอบยืนยันว่าหลังปรับปรุงแล้วภาพและเสียงพอเล่นได้ แต่ยังสัมผัสความหน่วงได้บ้าง ยังไม่รับรองการ์ดหรือเครื่องเกมทุกตัว เป็นโครงการอิสระ ไม่ใช่ผลิตภัณฑ์ทางการของ Nintendo, AVerMedia, Microsoft หรือ VideoLAN
 
-[English](README.md) · [คู่มือภาษาไทย](docs/USER_GUIDE.th.md) · [English user guide](docs/USER_GUIDE.en.md) · [ดาวน์โหลด](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.3)
+[English](README.md) · [คู่มือภาษาไทย](docs/USER_GUIDE.th.md) · [English user guide](docs/USER_GUIDE.en.md) · [ดาวน์โหลด](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.4)
 
 ## ดาวน์โหลดและเปิดใช้
 
-1. ดาวน์โหลด **USB-Capture-Viewer-v1.0.0-beta.3-win-x64.zip** จาก [Releases](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.3)
+1. ดาวน์โหลด **USB-Capture-Viewer-v1.0.0-beta.4-win-x64.zip** จาก [Releases](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.4)
 2. แตก ZIP **ทั้งหมด** ไปในโฟลเดอร์ เก็บไฟล์และโฟลเดอร์ย่อยไว้ด้วยกัน
 3. ต่อ **HDMI จากเครื่องเกม/ด็อก → HDMI IN ของการ์ด** แล้วต่อ **USB ของการ์ด → คอม** ส่วน HDMI OUT เป็นทางเลือกตามการ์ด
 4. เปิด **USBCaptureViewer.exe** โปรแกรมจะเชื่อมต่ออุปกรณ์ที่จำไว้ หรือ Live Gamer MINI ที่ตรวจพบในการใช้ครั้งแรกเอง
 5. การ์ดอื่นให้เลือกอุปกรณ์ภาพและเสียงครั้งแรก ทั้งสองอาจเป็นคนละอุปกรณ์ โปรแกรมจะจำค่า และไม่เดาเปิดเว็บแคมหรือไมโครโฟนส่วนตัวแทน
 
-ต้องใช้ Windows x64 ชุดดาวน์โหลดรวม .NET 10 และไลบรารีวิดีโอไว้แล้ว ไม่ต้องติดตั้ง .NET, Python, VLC หรือ OBS แยก เครื่องทดสอบเป็น Windows 10 Pro 22H2 ไม่ถือเป็นการรับรองระยะสนับสนุนความปลอดภัยของระบบ ควรใช้ Windows x64 ที่ยังได้รับการสนับสนุน (แนะนำ Windows 11) ส่วน Windows 10 ขึ้นกับเงื่อนไข servicing/ESU ของ Microsoft ไฟล์ EXE **ไม่ได้ลงนาม Authenticode** อย่าปิดระบบความปลอดภัยของ Windows เพื่อเปิดแอป ตรวจ [SHA-256](https://github.com/gbaba86/usb-capture-viewer/releases/download/v1.0.0-beta.3/SHA256SUMS.txt) และตัดสินใจว่าคุณเชื่อถือรุ่นทดลองนี้หรือไม่
+ต้องใช้ Windows x64 ชุดดาวน์โหลดรวม .NET 10 และไลบรารีวิดีโอไว้แล้ว ไม่ต้องติดตั้ง .NET, Python, VLC หรือ OBS แยก เครื่องทดสอบเป็น Windows 10 Pro 22H2 ไม่ถือเป็นการรับรองระยะสนับสนุนความปลอดภัยของระบบ ควรใช้ Windows x64 ที่ยังได้รับการสนับสนุน (แนะนำ Windows 11) ส่วน Windows 10 ขึ้นกับเงื่อนไข servicing/ESU ของ Microsoft ไฟล์ EXE **ไม่ได้ลงนาม Authenticode** อย่าปิดระบบความปลอดภัยของ Windows เพื่อเปิดแอป ตรวจ [SHA-256](https://github.com/gbaba86/usb-capture-viewer/releases/download/v1.0.0-beta.4/SHA256SUMS.txt) และตัดสินใจว่าคุณเชื่อถือรุ่นทดลองนี้หรือไม่
 
 ## ปุ่มควบคุม
 
@@ -32,7 +32,7 @@
 
 | ปุ่ม | การทำงาน |
 | --- | --- |
-| **F11** / เต็มจอ | เข้า/ออกเต็มจอ ซ่อนแถบควบคุมทั้งหมด |
+| ดับเบิลคลิกซ้ายบนภาพ / **F11** / เต็มจอ | เข้า/ออกเต็มจอ ซ่อนแถบควบคุมทั้งหมด |
 | **Esc** | ออกจากเต็มจอ |
 | **Tab** / ซ่อนเมนู / แสดงเมนู | พับ/เปิดเมนูด้านข้าง เมื่อไม่ได้โฟกัสรายการอุปกรณ์ |
 | **M** / ปิดเสียง | ปิด/เปิดเสียง เมื่อไม่ได้โฟกัสรายการอุปกรณ์ |

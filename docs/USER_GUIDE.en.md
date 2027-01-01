@@ -1,19 +1,19 @@
 # User guide — English
 
-[ภาษาไทย](USER_GUIDE.th.md) · [Home](../README.md) · [Downloads](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.3)
+[ภาษาไทย](USER_GUIDE.th.md) · [Home](../README.md) · [Downloads](https://github.com/gbaba86/usb-capture-viewer/releases/tag/v1.0.0-beta.4)
 
 ## 1. Requirements and download
 
 - A Windows x64 PC, a compatible USB HDMI capture card, the console/dock and its power supply, HDMI cable and USB cable.
 - Tested combination: Nintendo Switch 2 with AVerMedia Live Gamer MINI GC311. Other combinations are not certified. This app displays common SDR capture formats up to 1080p60 in a 16:9 preview.
 - The portable build contains .NET 10 and the native media libraries. You do not need Python, a separate .NET runtime, VLC or OBS.
-- Download `USB-Capture-Viewer-v1.0.0-beta.3-win-x64.zip` from Releases. Extract **all** files before opening `USBCaptureViewer.exe`. Do not move just the EXE away from the DLLs and subfolders.
+- Download `USB-Capture-Viewer-v1.0.0-beta.4-win-x64.zip` from Releases. Extract **all** files before opening `USBCaptureViewer.exe`. Do not move just the EXE away from the DLLs and subfolders.
 - The preview build is unsigned. Verify `SHA256SUMS.txt`; do not disable Windows security settings. If security software blocks it, do not bypass that protection unless you independently trust the file.
 
 To check the download in PowerShell:
 
 ```powershell
-Get-FileHash .\USB-Capture-Viewer-v1.0.0-beta.3-win-x64.zip -Algorithm SHA256
+Get-FileHash .\USB-Capture-Viewer-v1.0.0-beta.4-win-x64.zip -Algorithm SHA256
 ```
 
 Compare the result with the filename's entry in `SHA256SUMS.txt` from the same Release. A matching checksum checks download integrity; it does not establish that software is safe.
@@ -40,6 +40,7 @@ If it cannot identify a capture device confidently, it waits for a selection. It
 The default UI language is **English**, including when upgrading settings without a language preference. Use **UI language** at the top of the side menu to choose **English** or **ไทย**. The selection applies immediately and survives restarting the app, without changing capture/audio devices, mode, cache or volume. Show the menu with Tab first if collapsed; Esc leaves fullscreen. This is app UI localization, not game text translation.
 
 
+- Double-click the video with the left mouse button to enter fullscreen. Double-click again to restore the window.
 - **F11** or **Fullscreen**: toggle fullscreen, hiding the menu, header and status bar.
 - **Esc**: leave fullscreen. The aspect is 16:9 with letterboxing; it is not stretched to the window shape.
 - **Hide menu / Show menu** at the top right: hide/show the side controls. **Tab** does this when focus is outside device lists.

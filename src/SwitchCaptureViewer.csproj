@@ -9,7 +9,7 @@
     <SelfContained>true</SelfContained>
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>USBCaptureViewer</AssemblyName>
-    <Version>1.0.0-beta.3</Version>
+    <Version>1.0.0-beta.4</Version>
     <Product>USB Capture Viewer</Product>
     <Title>USB Capture Viewer</Title>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
